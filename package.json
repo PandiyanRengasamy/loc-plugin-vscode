@@ -1,0 +1,183 @@
+{
+  "name": "vscode-loc-plugin",
+  "displayName": "GenAI LOC Tracker",
+  "description": "Tracks Lines of Code (LOC) generated with GenAI coding assistants (Copilot, Claude, ChatGPT, Gemini, etc.) inside Visual Studio Code. Events are posted to a backend REST API; offline events are buffered to CSV and replayed automatically on recovery.",
+  "version": "1.0.0",
+  "publisher": "cts",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other",
+    "Visualization"
+  ],
+  "keywords": [
+    "loc",
+    "lines of code",
+    "genai",
+    "copilot",
+    "claude",
+    "metrics"
+  ],
+  "icon": "media/icon.png",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "genaiLoc.testBackend",
+        "title": "GenAI LOC: Test Backend Connection",
+        "category": "GenAI LOC Tracker"
+      },
+      {
+        "command": "genaiLoc.flushNow",
+        "title": "GenAI LOC: Flush Pending Events",
+        "category": "GenAI LOC Tracker"
+      },
+      {
+        "command": "genaiLoc.showReport",
+        "title": "GenAI LOC: Show Report",
+        "category": "GenAI LOC Tracker"
+      },
+      {
+        "command": "genaiLoc.replayFallback",
+        "title": "GenAI LOC: Replay CSV Fallback",
+        "category": "GenAI LOC Tracker"
+      },
+      {
+        "command": "genaiLoc.openSettings",
+        "title": "GenAI LOC: Open Settings",
+        "category": "GenAI LOC Tracker"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "genaiLocContainer",
+          "title": "GenAI LOC Report",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "genaiLocContainer": [
+        {
+          "type": "webview",
+          "id": "genaiLoc.reportView",
+          "name": "LOC Report"
+        }
+      ]
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "genaiLoc.testBackend"
+        },
+        {
+          "command": "genaiLoc.flushNow"
+        },
+        {
+          "command": "genaiLoc.showReport"
+        },
+        {
+          "command": "genaiLoc.replayFallback"
+        },
+        {
+          "command": "genaiLoc.openSettings"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "GenAI LOC Tracker",
+      "properties": {
+        "genaiLoc.backendUrl": {
+          "type": "string",
+          "default": "http://localhost:8080/api/v1/genai-loc/events",
+          "description": "Backend REST API endpoint for LOC events."
+        },
+        "genaiLoc.developerId": {
+          "type": "string",
+          "default": "",
+          "description": "Developer ID. Leave blank to auto-detect from OS login / git config."
+        },
+        "genaiLoc.developerName": {
+          "type": "string",
+          "default": "",
+          "description": "Developer display name."
+        },
+        "genaiLoc.projectId": {
+          "type": "string",
+          "default": "",
+          "description": "Project ID. Leave blank to use the open workspace folder name."
+        },
+        "genaiLoc.sprintId": {
+          "type": "string",
+          "default": "",
+          "description": "Current sprint / iteration ID."
+        },
+        "genaiLoc.defaultGenAiTool": {
+          "type": "string",
+          "enum": [
+            "",
+            "COPILOT",
+            "CLAUDE",
+            "CHATGPT",
+            "GEMINI",
+            "CODEWHISPERER",
+            "TABNINE",
+            "CODEIUM",
+            "CONTINUE",
+            "OTHER"
+          ],
+          "default": "",
+          "description": "Override auto-detected AI tool. Leave blank to use auto-detection."
+        },
+        "genaiLoc.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable/disable LOC tracking globally."
+        },
+        "genaiLoc.batchSize": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Number of events to buffer before flushing to backend."
+        },
+        "genaiLoc.flushIntervalSeconds": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 5,
+          "maximum": 300,
+          "description": "How often (seconds) the background timer flushes events."
+        },
+        "genaiLoc.genAiLineThreshold": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Minimum number of inserted lines to classify a change as GenAI-assisted."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "^1.80.0",
+    "typescript": "^5.4.0",
+    "@vscode/vsce": "^2.24.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/vscode-loc-plugin.git"
+  }
+}
