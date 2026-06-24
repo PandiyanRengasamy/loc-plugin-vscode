@@ -208,6 +208,8 @@ export class EventDispatcher implements vscode.Disposable {
             totalFilesUpdated: e.totalFilesUpdated,
             totalFilesAdded: e.totalFilesAdded,
             totalFilesDeleted: e.totalFilesDeleted,
+            inputTokens: e.inputTokens,
+            outputTokens: e.outputTokens,
         };
     }
 

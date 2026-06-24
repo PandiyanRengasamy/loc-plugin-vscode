@@ -27,7 +27,8 @@ const HEADER =
     'developerId,developerName,projectId,sprintId,filePath,fileName,className,'
     + 'ideType,genAiTool,developmentMode,'
     + 'linesAdded,linesModified,linesDeleted,'
-    + 'genAiGenerated,genAiConfidenceScore,eventTimestamp,sessionId';
+    + 'genAiGenerated,genAiConfidenceScore,eventTimestamp,sessionId,'
+    + 'inputTokens,outputTokens';
 
 function escape(val: string | null | undefined): string {
     if (val === null || val === undefined) {
@@ -67,6 +68,8 @@ function toCsvRow(e: LOCRequestPayload): string {
         e.genAiConfidenceScore !== null ? String(e.genAiConfidenceScore) : '',
         escape(e.eventTimestamp),
         escape(e.sessionId),
+        String(e.inputTokens ?? 0),
+        String(e.outputTokens ?? 0),
     ].join(',');
 }
 
@@ -111,6 +114,8 @@ function fromCsvRow(row: string): LOCRequestPayload {
         genAiConfidenceScore: cells[14] ? parseFloat(cells[14]) : null,
         eventTimestamp: unescape(cells[15]),
         sessionId: unescape(cells[16]),
+        inputTokens: parseInt(cells[17], 10) || 0,
+        outputTokens: parseInt(cells[18], 10) || 0,
     });
 }
 

@@ -3,6 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { LOCRequestPayload, newPayload, nowIsoSeconds } from './model';
 import { snapshot } from './settings';
+import { estimateInputTokens, estimateOutputTokens, DEFAULT_CHARS_PER_LINE } from './tokenEstimator';
 import {
     detectPrimary,
     isCopilotInstalled,
@@ -245,6 +246,19 @@ function handleChange(e: vscode.TextDocumentChangeEvent, svc: ProjectService): v
         reportedLinesModified = insertedNewlines;
     }
 
+    // ── Token estimation (input/output) ───────────────────────────────────────
+    // VS Code only exposes the post-change document, so derive the pre-change
+    // size from current length minus this change's net character delta.
+    const currentChars = e.document.getText().length;
+    const charDelta = insertedChars - removedChars;
+    const preChars = Math.max(0, currentChars - charDelta);
+    const avgCharsPerLine = priorLines > 0 ? preChars / priorLines : DEFAULT_CHARS_PER_LINE;
+    const inputTokens = estimateInputTokens(preChars);
+    const outputTokens = estimateOutputTokens(
+        insertedChars, reportedLinesAdded, reportedLinesModified, avgCharsPerLine);
+    log.info(`TOKENS file=${fileName} inputTokens=${inputTokens} outputTokens=${outputTokens} `
+        + `preChars=${preChars} insertedChars=${insertedChars}`);
+
     const ev: LOCRequestPayload = newPayload({
         developerId: devId,
         developerName: devName,
@@ -263,6 +277,8 @@ function handleChange(e: vscode.TextDocumentChangeEvent, svc: ProjectService): v
         eventTimestamp: nowIsoSeconds(),
         sessionId: svc.sessionId,
         acceptedLocation: 'CODE_EDITOR',
+        inputTokens,
+        outputTokens,
     });
 
     if (reportedLinesAdded > 0 && reportedLinesModified === 0 && linesDeleted === 0) {

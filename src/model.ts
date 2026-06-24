@@ -8,6 +8,10 @@ export interface FileChange {
     linesAdded: number;
     linesModified: number;
     linesDeleted: number;
+    /** Estimated LLM input (prompt) tokens for this file's change. */
+    inputTokens: number;
+    /** Estimated LLM output (completion) tokens for this file's change. */
+    outputTokens: number;
 }
 
 export function makeFileChange(
@@ -15,11 +19,13 @@ export function makeFileChange(
     fileName: string,
     linesAdded: number,
     linesModified: number,
-    linesDeleted: number
+    linesDeleted: number,
+    inputTokens = 0,
+    outputTokens = 0,
 ): FileChange {
     const idx = fileName.lastIndexOf('.');
     const className = idx > 0 ? fileName.substring(0, idx) : fileName;
-    return { filePath, fileName, className, linesAdded, linesModified, linesDeleted };
+    return { filePath, fileName, className, linesAdded, linesModified, linesDeleted, inputTokens, outputTokens };
 }
 
 /**
@@ -51,6 +57,10 @@ export interface LOCRequestPayload {
     totalFilesUpdated: number;
     totalFilesAdded: number;
     totalFilesDeleted: number;
+    /** Aggregated estimated LLM input (prompt) tokens across all files in this event. */
+    inputTokens: number;
+    /** Aggregated estimated LLM output (completion) tokens across all files in this event. */
+    outputTokens: number;
 }
 
 export function newPayload(init: Partial<LOCRequestPayload> & {
@@ -75,6 +85,8 @@ export function newPayload(init: Partial<LOCRequestPayload> & {
             linesAdded: init.linesAdded ?? 0,
             linesModified: init.linesModified ?? 0,
             linesDeleted: init.linesDeleted ?? 0,
+            inputTokens: init.inputTokens ?? 0,
+            outputTokens: init.outputTokens ?? 0,
         });
     }
 
@@ -103,6 +115,8 @@ export function newPayload(init: Partial<LOCRequestPayload> & {
         totalFilesUpdated: init.totalFilesUpdated ?? 0,
         totalFilesAdded: init.totalFilesAdded ?? 0,
         totalFilesDeleted: init.totalFilesDeleted ?? 0,
+        inputTokens: init.inputTokens ?? 0,
+        outputTokens: init.outputTokens ?? 0,
     };
 }
 
